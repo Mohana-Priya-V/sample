@@ -19,7 +19,13 @@ const Login = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/dashboard');
+      // Redirect based on role
+      const role = JSON.parse(localStorage.getItem('user') || 'null')?.role;
+      if (role === 'organizer' || role === 'admin') {
+        navigate('/organizer');
+      } else {
+        navigate('/dashboard');
+      }
     }
   }, [isAuthenticated, navigate]);
 
@@ -45,7 +51,12 @@ const Login = () => {
       const result = await login(formData);
       if (result.success) {
         toast.success('Login successful!');
-        navigate('/dashboard');
+        const role = result.user?.role || JSON.parse(localStorage.getItem('user') || 'null')?.role;
+        if (role === 'organizer' || role === 'admin') {
+          navigate('/organizer');
+        } else {
+          navigate('/dashboard');
+        }
       }
     } catch (err) {
       console.error('Login error:', err);

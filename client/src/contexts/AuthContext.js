@@ -88,6 +88,7 @@ export const AuthProvider = ({ children }) => {
             type: 'AUTH_SUCCESS',
             payload: { user: res.data, token: state.token }
           });
+          try { localStorage.setItem('user', JSON.stringify(res.data)); } catch {}
         } catch (err) {
           dispatch({ type: 'AUTH_FAIL', payload: 'Token is invalid' });
         }
@@ -125,7 +126,9 @@ export const AuthProvider = ({ children }) => {
         type: 'AUTH_SUCCESS',
         payload: res.data
       });
-      return { success: true };
+      // Persist user for role-based redirect convenience
+      try { localStorage.setItem('user', JSON.stringify(res.data.user)); } catch {}
+      return { success: true, user: res.data.user };
     } catch (err) {
       const error = err.response?.data?.message || 'Login failed';
       dispatch({ type: 'AUTH_FAIL', payload: error });

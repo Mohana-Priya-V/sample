@@ -133,6 +133,13 @@ const Events = () => {
     });
   };
 
+  const isRegistrationOpen = (event) => {
+    if (event.registrationDeadline) {
+      return new Date(event.registrationDeadline) > new Date() && event.isRegistrationOpen;
+    }
+    return event.isRegistrationOpen;
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">

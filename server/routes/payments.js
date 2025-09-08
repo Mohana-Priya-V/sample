@@ -2,6 +2,7 @@ const express = require('express');
 const Payment = require('../models/Payment');
 const Registration = require('../models/Registration');
 const auth = require('../middleware/auth');
+const { sendEmail } = require('../utils/email');
 
 const router = express.Router();
 
@@ -36,6 +37,23 @@ router.post('/dummy', auth, async (req, res) => {
     reg.paymentStatus = 'paid';
     reg.transactionId = payment.transactionId;
     await reg.save();
+
+    try {
+      // Send confirmation email (best-effort)
+      const populated = await Registration.findById(reg._id).populate('student event');
+      if (populated?.student?.email) {
+        await sendEmail(
+          populated.student.email,
+          'Payment Confirmation - EventHub',
+          `<p>Hi ${populated.student.name || ''},</p>
+           <p>Your payment for the event <b>${populated.event?.title || ''}</b> is confirmed.</p>
+           <p>Transaction ID: <b>${payment.transactionId}</b></p>
+           <p>Thank you.</p>`
+        );
+      }
+    } catch (e) {
+      console.log('Email send skipped/failure:', e.message);
+    }
 
     return res.json({ message: 'Payment marked as completed', payment });
   } catch (err) {
