@@ -12,7 +12,16 @@ const router = express.Router();
 // @access  Public
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password, role, studentId, department, year, phone } = req.body;
+    let { name, email, password, role, studentId, department, year, phone } = req.body;
+    if (!name || !email || !password || !role || !phone) {
+      return res.status(400).json({ message: 'Missing required fields' });
+    }
+    email = (email || '').toLowerCase().trim();
+    if (role === 'student') {
+      if (!studentId || !department || typeof year === 'undefined') {
+        return res.status(400).json({ message: 'Missing student details' });
+      }
+    }
 
     // Check if user already exists
     let user = await User.findOne({ email });
@@ -74,6 +83,9 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     let { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Email and password are required' });
+    }
     email = (email || '').toLowerCase().trim();
 
     // Check if user exists

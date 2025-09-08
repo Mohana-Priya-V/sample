@@ -42,3 +42,4 @@ resultSchema.index({ event: 1, rank: 1 });
 module.exports = mongoose.model('Result', resultSchema);
 
 
+

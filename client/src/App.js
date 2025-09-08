@@ -4,6 +4,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import { Toaster } from 'react-hot-toast';
 
 // Pages
 import Home from './pages/Home';
@@ -19,12 +20,14 @@ import OrganizerDashboard from './pages/organizer/OrganizerDashboard';
 import CreateEvent from './pages/organizer/CreateEvent';
 import ManageEvents from './pages/organizer/ManageEvents';
 import ManageRegistrations from './pages/organizer/ManageRegistrations';
+import MyRegistrations from './pages/MyRegistrations';
 
 const App = () => {
   return (
     <AuthProvider>
       <BrowserRouter>
         <div className="min-h-screen flex flex-col bg-gray-50">
+          <Toaster position="top-right" />
           <Navbar />
           <main className="flex-1 pt-16">
             <Routes>
@@ -34,7 +37,7 @@ const App = () => {
               <Route
                 path="/register/:eventId"
                 element={
-                  <ProtectedRoute allowedRoles={["student", "organizer", "admin"]}>
+                  <ProtectedRoute allowedRoles={["student"]}>
                     <EventRegistration />
                   </ProtectedRoute>
                 }
@@ -48,8 +51,17 @@ const App = () => {
               <Route
                 path="/dashboard"
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute allowedRoles={["student"]}>
                     <Dashboard />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/my-registrations"
+                element={
+                  <ProtectedRoute allowedRoles={["student"]}>
+                    <MyRegistrations />
                   </ProtectedRoute>
                 }
               />
@@ -98,5 +110,6 @@ const App = () => {
 };
 
 export default App;
+
 
 

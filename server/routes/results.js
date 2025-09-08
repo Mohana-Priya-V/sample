@@ -55,7 +55,12 @@ router.get('/certificate/:registrationId', async (req, res) => {
     const reg = await Registration.findById(req.params.registrationId)
       .populate('student', 'name')
       .populate('event', 'title date');
-    if (!reg || !reg.isWinner) return res.status(404).json({ message: 'Certificate not available' });
+    if (!reg) return res.status(404).json({ message: 'Registration not found' });
+
+    // Eligibility: must be winner, payment paid, and attended
+    if (!reg.isWinner || reg.paymentStatus !== 'paid' || reg.status !== 'attended') {
+      return res.status(403).json({ message: 'Certificate not available yet' });
+    }
 
     const doc = new PDFDocument({ size: 'A4', margin: 50 });
     res.setHeader('Content-Type', 'application/pdf');

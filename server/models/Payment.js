@@ -44,3 +44,4 @@ paymentSchema.index({ student: 1, event: 1 });
 module.exports = mongoose.model('Payment', paymentSchema);
 
 
+
